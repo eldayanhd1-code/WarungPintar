@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WarungPintar</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f3f6f4;padding-bottom:90px}
+.top{background:#fff;padding:14px;display:flex;align-items:center;gap:10px}
+.logo{width:42px;height:42px;border-radius:50%;background:#0a8a5f;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px}
+.top b{font-size:17px}.top small{color:#777;display:block}
+.online{color:#0a8a5f;font-size:12px;background:#e2f5ec;padding:4px 8px;border-radius:20px}
+.sp{flex:1}.icon{font-size:20px}
+.wrap{padding:14px}
+.card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 2px 8px #0001}
+.shift b{color:#0a8a5f}
+.btn{background:#0a8a5f;color:#fff;border:0;width:100%;padding:13px;border-radius:12px;font-weight:bold;font-size:15px}
+.omset{background:linear-gradient(135deg,#0a8a5f,#0bb07a);color:#fff}
+.omset small{opacity:.85}.big{font-size:34px;font-weight:bold;margin:6px 0}
+.row{display:flex;gap:10px}.row div{flex:1}
+.pill{background:#ffffff22;border-radius:10px;padding:8px;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;text-align:center;font-size:12px}
+.menu i{display:flex;width:52px;height:52px;margin:0 auto 5px;background:#e7f6ef;border-radius:50%;align-items:center;justify-content:center;font-size:24px;font-style:normal}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:flex;justify-content:space-around;padding:10px 0 14px;box-shadow:0 -2px 10px #0002;text-align:center;font-size:12px}
+.kasir{background:#0a8a5f;color:#fff;width:64px;height:64px;border-radius:50%;margin-top:-34px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:bold;box-shadow:0 4px 12px #0a8a5f66}
+</style></head><body>
+
+<div class="top">
+<div class="logo">🏪</div>
+<div><b>Toko Src Tuti ▾</b><small>Ringkasan Bisnis</small></div>
+<span class="online">● Online</span><div class="sp"></div>
+<span class="icon">🔍</span><span class="icon">🔔</span>
+</div>
+
+<div class="wrap">
+<div class="card shift">
+<b>● Shift Toko Aktif</b>
+<p>FIKRI ANAM (OWNER)<br>Kas Awal: Rp 350.000<br>Tunai: Rp 197.000 (5 trx)<br>QRIS: Rp 45.000</p>
+<button class="btn">Tutup Toko (Rekap Kas) →</button>
+</div>
+
+<div class="card omset">
+<small>TOTAL OMSET &nbsp; 📅 Hari Ini</small>
+<div class="big">Rp 242.000</div>
+<small>▲ 100,0% dibanding kemarin (Rp 0)</small>
+<div class="row" style="margin-top:12px">
+<div class="pill">Laba Kotor<br><b>Rp 33.757</b></div>
+<div class="pill">Potensial Profit<br><b>Rp 1.068.143</b></div>
+<div class="pill">Transaksi<br><b>36x</b></div>
+</div></div>
+
+<div class="card">
+<small>SALDO KAS BERSIH (Hari Ini)</small>
+<div class="big" style="font-size:26px">Rp 242.000</div>
+<small>Omset: Rp 242.000<br>Keluar: Rp 0<br>Tunai: Rp 197.000<br>QRIS: Rp 45.000</small>
+</div>
+
+<div class="card"><div class="grid" id="grid"></div></div>
+</div>
+
+<div class="nav">
+<div>📊<br>Laporan</div>
+<div class="kasir">🛒<span>KASIR</span></div>
+<div>📦<br>Produk</div>
+</div>
+
+<script>
+const menu=[["👥","Karyawan"],["📒","Hutang"],["🧾","Transaksi"],["🧑","Pelanggan"],
+["🖨️","Printer"],["📋","Opname"],["🤝","Afiliasi"],["⚙️","Pengaturan"],
+["↩️","Retur"],["🏭","Operasional"],["💸","Arus Kas"],["🌐","Toko Online"]];
+grid.innerHTML=menu.map(m=>`<div class="menu"><i>${m[0]}</i>${m[1]}</div>`).join("");
+</script>
+</body></html>
