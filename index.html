@@ -149,3 +149,57 @@ m.onclick=()=>alert(m.textContent.trim()+" menyusul bos, lagi dibangun 🔨");
 });
 updateDashboard();
 </script>
+<div id="scanBox" style="display:none;position:fixed;inset:0;background:#000;z-index:80">
+<video id="cam" autoplay playsinline style="width:100%;height:72%;object-fit:cover"></video>
+<div style="padding:16px;text-align:center">
+<p id="scanStatus" style="color:#fff">Arahkan kamera ke produk</p>
+<button onclick="jepret()" style="background:#ffc107;border:0;padding:16px 34px;border-radius:30px;font-weight:bold;font-size:17px">📸 Scan Produk Ini</button>
+<button onclick="tutupScan()" style="background:#fff;border:0;padding:16px 24px;border-radius:30px;font-weight:bold">Tutup</button>
+</div></div>
+
+<script>
+let streamCam=null;
+async function bukaScan(){
+if(!localStorage.getItem("wpKey")){
+let k=prompt("Tempel API key Gemini kamu di sini:");
+if(!k)return;localStorage.setItem("wpKey",k.trim());
+}
+scanBox.style.display="block";
+streamCam=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});
+cam.srcObject=streamCam;
+}
+function tutupScan(){
+scanBox.style.display="none";
+if(streamCam)streamCam.getTracks().forEach(t=>t.stop());
+}
+async function jepret(){
+scanStatus.textContent="AI lagi lihat produknya...";
+let c=document.createElement("canvas");
+c.width=640;c.height=640;
+c.getContext("2d").drawImage(cam,0,0,640,640);
+let foto=c.toDataURL("image/jpeg",0.7).split(",")[1];
+let daftar=produk.map(p=>p.nama).join(", ");
+let tanya="Lihat foto produk ini. Cocokkan dengan daftar produk toko: "+daftar+
+". Jawab HANYA nama produk yang paling cocok persis seperti di daftar, atau jawab TIDAK ADA kalau tidak ada yang cocok. Tanpa penjelasan.";
+try{
+let r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key="+localStorage.getItem("wpKey"),{
+method:"POST",headers:{"Content-Type":"application/json"},
+body:JSON.stringify({contents:[{parts:[{text:tanya},{inline_data:{mime_type:"image/jpeg",data:foto}}]}]})
+});
+let j=await r.json();
+let jawab=j.candidates[0].content.parts[0].text.trim();
+let i=produk.findIndex(p=>p.nama.toLowerCase()===jawab.toLowerCase());
+if(i<0){scanStatus.textContent="AI lihat: "+jawab+" (belum ada di produkmu)";return}
+masukKeranjang(i);
+scanStatus.textContent="✅ Ketemu: "+produk[i].nama+" masuk keranjang";
+}catch(e){scanStatus.textContent="Gagal: "+e.message}
+}
+// tombol scan muncul di halaman Kasir
+let kasirAsli=halamanKasir;
+halamanKasir=function(){
+kasirAsli();
+pageIsi.insertAdjacentHTML("afterbegin",
+`<button class="btn" style="background:#ffc107;color:#000;margin-bottom:12px" onclick="bukaScan()">📷 Scan Tanpa Barcode</button>`);
+};
+document.querySelectorAll(".nav div")[1].onclick=halamanKasir;
+</script>
