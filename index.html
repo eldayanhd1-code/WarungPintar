@@ -70,3 +70,82 @@ const menu=[["👥","Karyawan"],["📒","Hutang"],["🧾","Transaksi"],["🧑","
 grid.innerHTML=menu.map(m=>`<div class="menu"><i>${m[0]}</i>${m[1]}</div>`).join("");
 </script>
 </body></html>
+<div id="page" style="display:none;position:fixed;inset:0;background:#f3f6f4;z-index:50;overflow:auto;padding:16px 16px 100px">
+<button onclick="tutupPage()" style="border:0;background:#fff;padding:10px 16px;border-radius:20px;font-weight:bold">← Kembali</button>
+<h2 id="pageJudul"></h2><div id="pageIsi"></div>
+</div>
+
+<script>
+let produk=JSON.parse(localStorage.getItem("wpProduk")||"[]");
+let trx=JSON.parse(localStorage.getItem("wpTrx")||"[]");
+let keranjang={};
+const rp=n=>"Rp "+Number(n||0).toLocaleString("id-ID");
+function simpan(){localStorage.setItem("wpProduk",JSON.stringify(produk));localStorage.setItem("wpTrx",JSON.stringify(trx));updateDashboard()}
+function updateDashboard(){
+let omset=trx.reduce((a,t)=>a+t.total,0);
+document.querySelector(".omset .big").textContent=rp(omset);
+document.querySelectorAll(".pill b")[2].textContent=trx.length+"x";
+}
+function tutupPage(){page.style.display="none"}
+function buka(judul){pageJudul.textContent=judul;page.style.display="block"}
+
+function halamanProduk(){
+buka("📦 Produk");
+pageIsi.innerHTML=`
+<div class="card">
+<input id="pNama" placeholder="Nama produk, contoh Fanta 390ml" style="width:100%;padding:13px;margin-bottom:8px;border:1px solid #ddd;border-radius:10px">
+<input id="pHarga" type="number" placeholder="Harga jual" style="width:100%;padding:13px;margin-bottom:8px;border:1px solid #ddd;border-radius:10px">
+<input id="pStok" type="number" placeholder="Stok" style="width:100%;padding:13px;margin-bottom:10px;border:1px solid #ddd;border-radius:10px">
+<button class="btn" onclick="tambahProduk()">+ Tambah Produk</button></div>
+`+produk.map((p,i)=>`<div class="card"><b>${p.nama}</b><br>${rp(p.harga)} • Stok ${p.stok}
+<button onclick="hapusProduk(${i})" style="float:right;border:0;background:#fee;color:#d33;padding:8px 12px;border-radius:8px">Hapus</button></div>`).join("");
+}
+function tambahProduk(){
+if(!pNama.value||!pHarga.value)return alert("Nama dan harga wajib diisi");
+produk.push({nama:pNama.value,harga:+pHarga.value,stok:+pStok.value||0});
+simpan();halamanProduk();
+}
+function hapusProduk(i){produk.splice(i,1);simpan();halamanProduk()}
+
+function halamanKasir(){
+buka("🛒 Kasir");keranjang={};
+if(!produk.length){pageIsi.innerHTML="<div class='card'>Belum ada produk. Tambah dulu di menu Produk ya bos.</div>";return}
+pageIsi.innerHTML=produk.map((p,i)=>`
+<div class="card" onclick="masukKeranjang(${i})"><b>${p.nama}</b><br>${rp(p.harga)} • Stok ${p.stok}
+<span style="float:right;background:#0a8a5f;color:#fff;padding:8px 14px;border-radius:20px">+ Keranjang</span></div>`).join("")
++`<div class="card" id="boxKeranjang"></div>`;
+gambarKeranjang();
+}
+function masukKeranjang(i){keranjang[i]=(keranjang[i]||0)+1;gambarKeranjang()}
+function gambarKeranjang(){
+let total=0,isi="<b>Keranjang</b><br>";
+for(let i in keranjang){let p=produk[i];total+=p.harga*keranjang[i];
+isi+=`${p.nama} x${keranjang[i]} = ${rp(p.harga*keranjang[i])}<br>`}
+boxKeranjang.innerHTML=isi+`<h3>Total: ${rp(total)}</h3>
+<input id="uang" type="number" placeholder="Uang diterima" style="width:100%;padding:13px;margin-bottom:10px;border:1px solid #ddd;border-radius:10px">
+<button class="btn" onclick="bayar(${total})">Bayar & Selesai</button>`;
+}
+function bayar(total){
+if(!total)return alert("Keranjang masih kosong");
+let kembali=(+uang.value||0)-total;
+if(kembali<0)return alert("Uang kurang "+rp(-kembali));
+for(let i in keranjang)produk[i].stok-=keranjang[i];
+trx.push({total:total,waktu:new Date().toLocaleString("id-ID")});
+simpan();alert("Transaksi Berhasil 🎉\nKembalian: "+rp(kembali));tutupPage();
+}
+
+function halamanLaporan(){
+buka("📊 Laporan");
+pageIsi.innerHTML="<div class='card'><b>Total Omset: "+rp(trx.reduce((a,t)=>a+t.total,0))+"</b><br>Transaksi: "+trx.length+"x</div>"
++trx.slice().reverse().map(t=>`<div class="card">${t.waktu}<br><b>${rp(t.total)}</b></div>`).join("");
+}
+
+let nav=document.querySelectorAll(".nav div");
+nav[0].onclick=halamanLaporan;
+nav[1].onclick=halamanKasir;
+nav[2].onclick=halamanProduk;
+document.querySelectorAll(".menu").forEach(m=>{
+m.onclick=()=>alert(m.textContent.trim()+" menyusul bos, lagi dibangun 🔨");
+});
+updateDashboard();
+</script>
