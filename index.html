@@ -203,3 +203,19 @@ pageIsi.insertAdjacentHTML("afterbegin",
 };
 document.querySelectorAll(".nav div")[1].onclick=halamanKasir;
 </script>
+async function bukaScan(){
+if(!localStorage.getItem("wpKey")){
+let k=prompt("TEMPEL APIKEY NYA DISINI:");
+if(!k)return;localStorage.setItem("wpKey",k.trim());
+}
+scanBox.style.display="block";
+try{
+streamCam=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});
+cam.muted=true;
+cam.srcObject=streamCam;
+await cam.play();
+scanStatus.textContent="Arahkan kamera ke produk";
+}catch(e){
+scanStatus.textContent="Kamera error: "+e.name+" - "+e.message;
+}
+}
