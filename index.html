@@ -219,3 +219,32 @@ scanStatus.textContent="Arahkan kamera ke produk";
 scanStatus.textContent="Kamera error: "+e.name+" - "+e.message;
 }
 }
+<script>
+async function jepret(){
+scanStatus.textContent="AI lagi lihat produknya...";
+let c=document.createElement("canvas");
+c.width=640;c.height=640;
+c.getContext("2d").drawImage(cam,0,0,640,640);
+let foto=c.toDataURL("image/jpeg",0.7).split(",")[1];
+let daftar=produk.map(p=>p.nama).join(", ");
+let tanya="Lihat foto produk ini. Cocokkan dengan daftar produk toko: "+daftar+". Jawab HANYA nama produk yang paling cocok persis seperti di daftar, atau jawab TIDAK ADA kalau tidak ada yang cocok. Tanpa penjelasan.";
+try{
+let r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent",{
+method:"POST",
+headers:{"Content-Type":"application/json","x-goog-api-key":localStorage.getItem("wpKey")},
+body:JSON.stringify({contents:[{parts:[{text:tanya},{inline_data:{mime_type:"image/jpeg",data:foto}}]}]})
+});
+let j=await r.json();
+if(!j.candidates){
+scanStatus.textContent="Ditolak Gemini: "+(j.error?j.error.message:JSON.stringify(j));
+localStorage.removeItem("wpKey");
+return;
+}
+let jawab=j.candidates[0].content.parts[0].text.trim();
+let i=produk.findIndex(p=>p.nama.toLowerCase()===jawab.toLowerCase());
+if(i<0){scanStatus.textContent="AI lihat: "+jawab+" (belum ada di produkmu)";return}
+masukKeranjang(i);
+scanStatus.textContent="✅ Ketemu: "+produk[i].nama+" masuk keranjang";
+}catch(e){scanStatus.textContent="Gagal: "+e.message}
+}
+  </script>
